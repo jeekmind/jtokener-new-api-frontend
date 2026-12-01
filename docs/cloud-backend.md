@@ -10,8 +10,8 @@
 
 ```powershell
 Copy-Item .env.example .env.local
-bun install
-bun run dev
+pnpm install
+pnpm run dev
 ```
 
 通过启动日志显示的本地地址打开前端。修改 `.env.local` 后需要重启开发服务器。
@@ -24,7 +24,7 @@ VITE_REACT_APP_SERVER_URL=https://uat666818.tokener.jeekmind.com
 
 ## 使用 Nginx 部署生产前端
 
-1. 执行 `bun run build`，将生成的 `dist` 上传到服务器，例如 `/var/www/new-api-frontend/dist`。
+1. 执行 `pnpm run build`，将生成的 `dist` 上传到服务器，例如 `/var/www/new-api-frontend/dist`。
 2. 参考 `deploy/nginx.conf.example`，替换前端域名、证书路径和静态文件目录，将配置放入 Nginx 的 `http` 上下文。
 3. 示例使用 Debian/Ubuntu 的系统 CA 路径；其他发行版须调整 `proxy_ssl_trusted_certificate`，保持上游 HTTPS 证书校验开启。
 4. 在服务器执行 `nginx -t`，检查通过后再重载 Nginx。
