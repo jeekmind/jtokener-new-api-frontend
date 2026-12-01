@@ -1,0 +1,61 @@
+# Install inside nginx's http context (for example /etc/nginx/conf.d/new-api.conf).
+# Replace console.example.com, certificate paths and root before use.
+# The CA bundle path below is for Debian/Ubuntu; adjust for other distributions.
+server {
+    listen 80;
+    server_name console.example.com;
+    return 301 https://console.example.com$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name console.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/console.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/console.example.com/privkey.pem;
+
+    root /var/www/new-api-frontend/dist;
+    index index.html;
+
+    # Adjust to your upload policy; this example permits files up to 100 MiB.
+    client_max_body_size 100m;
+
+    # Keep the full request path and query string, including the API prefix.
+    location ~ ^/(api|v1|mj|pg)(/|$) {
+        proxy_pass https://uat666818.tokener.jeekmind.com;
+        proxy_http_version 1.1;
+        proxy_set_header Host uat666818.tokener.jeekmind.com;
+        proxy_set_header Connection "";
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_ssl_server_name on;
+        proxy_ssl_name uat666818.tokener.jeekmind.com;
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+
+        # Host-only cookies already belong to the frontend domain. Rewrite any
+        # cookie explicitly scoped to the upstream domain, preserving its path.
+        proxy_cookie_domain uat666818.tokener.jeekmind.com $host;
+
+        # Preserve SSE and log-export streaming through the proxy.
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+
+    # Do not turn a missing JS/CSS asset into an HTML response.
+    location /static/ {
+        try_files $uri =404;
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache" always;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
