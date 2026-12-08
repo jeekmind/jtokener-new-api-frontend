@@ -22,7 +22,6 @@ import { assert, afterEach, describe, expect, test, vi } from 'vitest'
 import { getTieredBillingSummary } from '@/features/usage-logs/lib/format'
 import zh from '@/i18n/locales/zh.json'
 
-import contract from '../../../../../../pkg/billingexpr/testdata/frontend_simulation.json'
 import {
   combineBillingExpr,
   splitBillingExprAndRequestRules,
@@ -48,6 +47,7 @@ import {
   tryParseVisualConfig,
   type ExtraTokenValues,
 } from '../tier-expr'
+import contract from './fixtures/frontend-simulation.json'
 
 const extras: ExtraTokenValues = {
   cacheReadTokens: 100,

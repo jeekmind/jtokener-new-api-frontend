@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-// This script is executed from the web/ package root (see package.json script).
+// Run from the standalone frontend repository root (see package.json script).
 const LOCALES_DIR = path.resolve('src/i18n/locales')
 const FALLBACK_COMPARE_LOCALE = 'en' // used for "still English" detection only
 const OBFUSCATED_KEYS = [
@@ -231,8 +231,9 @@ function isLikelyUntranslated({ locale, baseValue, value }) {
   if (locale === 'ru') return true
 
   // For fr/vi: still useful but noisier; keep it conservative.
-  if (locale === 'fr' || locale === 'vi')
+  if (locale === 'fr' || locale === 'vi') {
     return /\b(the|and|or|to|with|please)\b/i.test(s)
+  }
 
   return false
 }
